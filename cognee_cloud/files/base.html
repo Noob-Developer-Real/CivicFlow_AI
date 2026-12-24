@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2ea">
+  <meta name="description" content="Civic Flow: report local problems, see which authority is responsible, and confirm the repair yourself.">
+  <title>{% block title %}Civic Flow{% endblock %} | Civic Flow AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'civicflow.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <form hidden aria-hidden="true">{% csrf_token %}</form>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">CF</span><span>Civic Flow</span><small>PUBLIC BETA</small></a>
+      <nav class="nav" id="site-nav" aria-label="Main navigation">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>Menu</button>
+        <a class="nav-optional" href="{% url 'reports-page' %}">Reports</a>
+        <a class="nav-optional" href="{% url 'about-page' %}">About</a>
+        {% if request.user.is_authenticated %}
+          {% if request.user.role == 'officer' %}<a class="nav-optional" href="{% url 'department-page' %}">Department queue</a>{% endif %}
+          <span class="nav-optional">{{ request.user.username }}</span>
+          <form method="post" action="{% url 'logout-page' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+          {% if request.user.role == 'citizen' %}<a class="nav-optional" href="{% url 'my-reports-page' %}">My reports</a>{% endif %}
+          {% if request.user.role == 'activist' %}<a class="nav-optional" href="{% url 'activist-application-page' %}">Activist access</a>{% if request.user.is_verified_activist %}<a class="nav-optional" href="{% url 'activist-inbox' %}">Inbox</a>{% endif %}{% endif %}
+          {% if request.user.role == 'officer' %}<a class="nav-optional" href="{% url 'officer-inbox' %}">Inbox</a>{% endif %}
+          {% if request.user.role == 'citizen' or request.user.is_activist %}<a class="nav-cta" href="{% url 'report-page' %}">New report</a>{% endif %}
+        {% else %}
+          <a class="nav-optional" href="{% url 'department-registration-page' %}">For authorities</a>
+          <a href="{% url 'login-page' %}">Sign in</a>
+          <a class="nav-cta" href="{% url 'register-page' %}">Join Civic Flow</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="page fade-in" id="main">
+    {% if messages %}<ul class="message-list" role="status">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div><a class="footer-brand" href="{% url 'home' %}">Civic Flow AI</a><p>Clear reports, accountable action, and citizen-verified outcomes.</p></div>
+      <div><strong>Project</strong><a href="{% url 'about-page' %}">About Civic Flow</a><a href="{% url 'analytics-page' %}">Public data</a></div>
+      <div><strong>Contact</strong><a href="mailto:contact@tejasdeveloper.xyz">contact@tejasdeveloper.xyz</a><span>Built by Team Shadow Sentinels</span></div>
+    </div>
+    <div class="footer-bottom"><span>BuilDX – 36 Hours</span><span>© {% now 'Y' %} Civic Flow AI</span></div>
+  </footer>
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+  {% block extra_scripts %}{% endblock %}
+  <script src="{% static 'civicflow.js' %}" defer></script>
+</body>
+</html>

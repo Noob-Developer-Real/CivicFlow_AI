@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ inbox_title }}{% endblock %}
+{% block content %}
+  <div class="section-head"><div><p class="eyebrow">Direct authority follow-up</p><h1>{{ inbox_title }}</h1></div></div>
+  <section class="report-list">
+    {% for conversation in conversations %}
+      <article class="report-row">
+        <div>
+          <a class="report-title" href="{% url 'conversation-detail' conversation.pk %}">{{ conversation.civic_issue.title }}</a>
+          <div class="report-meta"><span>{{ conversation.department.name }}</span><span>{% if conversation.status == 'open' %}Open{% else %}Closed{% endif %}</span><span>{{ conversation.messages.count }} public/internal messages</span>{% if conversation.is_escalated %}<span>Escalated</span>{% endif %}</div>
+        </div>
+        <div class="report-score">{{ conversation.last_message_at|timesince }}<small>Last activity</small></div>
+      </article>
+    {% empty %}<div class="empty">No authority conversations yet.</div>{% endfor %}
+  </section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Apply for activist verification{% endblock %}
+{% block content %}
+  <div class="auth-wrap auth-wrap-wide">
+    <section class="panel">
+      <p class="eyebrow">Verified activist</p>
+      <h1>Apply for activist access</h1>
+      {% if application %}
+        <div class="notice"><strong>Status: {{ application.get_status_display }}</strong>{% if application.review_note %}<br>{{ application.review_note }}{% endif %}</div>
+      {% endif %}
+      {% if not request.user.is_activist and not application or application.status == 'rejected' %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="location-fields"><div class="field"><label for="organization_name">Organization or public name</label><input id="organization_name" name="organization_name" maxlength="200" required></div><div class="field"><label for="organization_type">Organization type</label><input id="organization_type" name="organization_type" maxlength="100" placeholder="NGO, resident group, journalist" required></div></div>
+        <div class="location-fields"><div class="field"><label for="identity_or_registration_reference">Registration or identity reference</label><input id="identity_or_registration_reference" name="identity_or_registration_reference" maxlength="200" required></div><div class="field"><label for="operating_area">Operating area</label><input id="operating_area" name="operating_area" maxlength="255" required></div></div>
+        <div class="field"><label for="motivation">Motivation and intended use</label><textarea id="motivation" name="motivation" required></textarea></div>
+        <div class="field"><label for="supporting_document">Supporting document</label><input id="supporting_document" name="supporting_document" type="file"></div>
+        <button class="button" type="submit">Submit application</button>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

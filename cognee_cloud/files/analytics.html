@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Public analytics{% endblock %}
+{% block content %}
+  <p class="eyebrow">Public record</p>
+  <div class="section-head"><h1>Issue analytics</h1><a href="{% url 'home' %}">Back to the feed</a></div>
+  <section class="stats">
+    <div class="stat"><span class="stat-label">Reports received</span><strong class="stat-value">{{ total_reports }}</strong></div>
+    <div class="stat"><span class="stat-label">Active issues</span><strong class="stat-value">{{ active_reports }}</strong></div>
+    <div class="stat"><span class="stat-label">Citizen-confirmed closed</span><strong class="stat-value">{{ closed_reports }}</strong></div>
+  </section>
+  <div class="analytics-grid">
+    <section class="panel"><h2>Reports by issue type</h2>
+      {% for category in categories %}<div class="bar-row"><div><span>{{ category.label }}</span><strong>{{ category.total }}</strong></div><div class="bar-track"><span style="width:{{ category.width }}%"></span></div></div>{% empty %}<p class="field-help">No reports to summarize.</p>{% endfor %}
+    </section>
+    <section class="panel" id="departments"><h2>Assigned department</h2>
+      {% for department in departments %}<div class="bar-row"><div><span>{{ department.name }}</span><strong>{{ department.total }}</strong></div><div class="bar-track"><span style="width:{{ department.width }}%"></span></div></div>{% empty %}<p class="field-help">No departments configured yet.</p>{% endfor %}
+    </section>
+  </div>
+  <p class="feed-disclaimer">Priority uses four visible inputs: severity (40%), verified linked reports (20%), time pending (20%), and area need (20%). It is not a service-level guarantee.</p>
+{% endblock %}

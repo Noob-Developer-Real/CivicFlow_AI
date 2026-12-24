@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}My reports{% endblock %}
+{% block content %}
+  <div class="section-head"><div><p class="eyebrow">Citizen workspace</p><h1>My reports</h1></div>{% if awaiting_count %}<span class="status status-awaiting_confirmation">{{ awaiting_count }} awaiting confirmation</span>{% endif %}</div>
+  <section class="report-list">
+    {% for report in reports %}
+      <article class="report-row"><div><a class="report-title" href="{% url 'complaint-page' report.pk %}">{{ report.title|default:report.description|truncatechars:90 }}</a><div class="report-meta"><span>{{ report.report_number|default:'Reference pending' }}</span><span>{{ report.get_status_display }}</span><span>{{ report.department.name|default:'Authority pending' }}</span><span>{{ report.created_at|date:'M j, Y' }}</span></div></div><div class="report-score">{{ report.priority_score|floatformat:0 }}<small>Priority</small></div></article>
+    {% empty %}<div class="empty"><strong>No reports submitted yet.</strong><p class="field-help"><a href="{% url 'report-page' %}">Report the first issue in your area</a>.</p></div>{% endfor %}
+  </section>
+{% endblock %}

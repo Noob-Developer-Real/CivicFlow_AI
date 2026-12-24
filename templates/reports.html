@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Latest reports{% endblock %}
+{% block content %}
+<div class="report-feed-layout">
+  <aside class="feed-side-rail">
+    <p class="section-label">Public civic record</p>
+    <h1>Latest reports</h1>
+    <p>Follow what people are reporting across the city. Statuses update as authorities respond and residents verify repairs.</p>
+    {% if request.user.is_authenticated and request.user.role != 'officer' %}<a class="button startup-primary" href="{% url 'report-page' %}">Report an issue</a>{% else %}<a class="button startup-primary" href="{% url 'login-page' %}?next={% url 'report-page' %}">Report an issue</a>{% endif %}
+    <div class="feed-principles"><span>●</span><p>Public reports are approximate by location to protect privacy.</p><span>●</span><p>Only citizen confirmation closes a reported issue.</p></div>
+  </aside>
+
+  <section class="tweet-feed" aria-label="Latest civic reports">
+    <div class="tweet-feed-heading"><div><p class="section-label">Live feed</p><h2>Latest activity</h2></div><div class="feed-heading-actions"><button type="button" data-modal-open="departments-modal">Authorities</button><span>{{ page_obj.paginator.count }} total</span></div></div>
+    <form class="feed-filter" method="get">
+      {% if group_by %}<input type="hidden" name="group_by" value="{{ group_by }}">{% endif %}
+      <label class="visually-hidden" for="report-search">Search reports</label><input id="report-search" name="search" value="{{ search }}" placeholder="Search location, issue, or keyword">
+      <select name="category" aria-label="Filter by issue type"><option value="">All issue types</option>{% for value, label in issue_types %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <select name="status" aria-label="Filter by status"><option value="">All statuses</option>{% for value, label in issue_statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <button type="submit">Filter</button>
+    </form>
+    <section class="geo-pulse" aria-label="Report locations">
+      <div class="geo-pulse-head"><div><span class="section-label">By location</span><h3>Where reports come from</h3></div><nav aria-label="Group reports by location"><a href="?search={{ search|urlencode }}&category={{ selected_category }}&status={{ selected_status }}&group_by=state" class="{% if group_by == 'state' %}active{% endif %}">State</a><a href="?search={{ search|urlencode }}&category={{ selected_category }}&status={{ selected_status }}&group_by=city" class="{% if group_by == 'city' %}active{% endif %}">Locality</a><a href="?search={{ search|urlencode }}&category={{ selected_category }}&status={{ selected_status }}&group_by=country" class="{% if group_by == 'country' %}active{% endif %}">Country</a></nav></div>
+      <div class="geo-bars">{% for row in location_rows %}<div class="geo-bar-row"><div><span>{{ row.label }}</span><strong>{{ row.total }}</strong></div><i><b style="width:{{ row.width }}%"></b></i></div>{% empty %}<p>No location data is available for these filters.</p>{% endfor %}</div>
+    </section>
+    <div class="tweet-list">
+      {% for report in page_obj %}
+      <article class="tweet-card">
+        <div class="tweet-content">
+          <div class="tweet-meta"><strong>{{ report.get_issue_type_display }}</strong><span>{{ report.city|default:report.location_label|default:'Location pending' }}</span><span>·</span><time datetime="{{ report.created_at|date:'c' }}">{{ report.created_at|timesince }} ago</time><span class="status status-{{ report.status }}">{{ report.get_status_display }}</span></div>
+          <a href="{% url 'complaint-page' report.pk %}"><h3>{{ report.title }}</h3><p>{{ report.description|truncatechars:300 }}</p>{% if report.image_url %}<div class="tweet-media"><img src="{{ report.image_url }}" alt="Evidence attached to report: {{ report.title }}" loading="lazy"></div>{% endif %}</a>
+          <div class="tweet-details"><span>{{ report.department.name|default:'Authority review pending' }}</span><span>{{ report.report_number|default:'Reference pending' }}</span><span>Priority {{ report.priority_score|floatformat:0 }}/100</span></div>
+          <div class="tweet-actions"><span>Support {{ report.like_count }}</span><span>{{ report.comments.count }} updates</span><a href="{% url 'complaint-page' report.pk %}">Open report</a></div>
+        </div>
+      </article>
+      {% empty %}<div class="empty">No reports match these filters. Try clearing a filter or search term.</div>{% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}<nav class="feed-pagination" aria-label="Report pages">{% if page_obj.has_previous %}<a href="?search={{ search|urlencode }}&category={{ selected_category }}&status={{ selected_status }}&group_by={{ group_by }}&page={{ page_obj.previous_page_number }}">Newer</a>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?search={{ search|urlencode }}&category={{ selected_category }}&status={{ selected_status }}&group_by={{ group_by }}&page={{ page_obj.next_page_number }}">Older</a>{% endif %}</nav>{% endif %}
+  </section>
+</div>
+
+<dialog id="departments-modal" class="directory-modal" aria-labelledby="departments-modal-title">
+  <div class="directory-modal-head"><div><p class="section-label">Authority directory</p><h2 id="departments-modal-title">Active departments</h2><p>Authorities currently available for report routing.</p></div><button class="modal-close" type="button" data-modal-close aria-label="Close authority directory">×</button></div>
+  <div class="directory-table-wrap"><table><thead><tr><th>Department</th><th>State</th><th>Zone / service area</th><th>Handles</th></tr></thead><tbody>{% for department in departments %}<tr><td><strong>{{ department.name }}</strong>{% if department.official_website %}<a href="{{ department.official_website }}" target="_blank" rel="noopener">Website ↗</a>{% endif %}</td><td>{{ department.state|default:'—' }}</td><td><strong class="coverage-zone">{{ department.coverage_zone|default:department.city|default:'Area to be confirmed' }}</strong>{% if department.service_areas %}<span class="coverage-areas">{{ department.service_areas|join:', ' }}</span>{% endif %}{% if department.routing_note %}<small>{{ department.routing_note }}</small>{% endif %}</td><td>{% if department.handles_issue_types %}{{ department.handles_issue_types|join:', ' }}{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="4">No active departments are available yet.</td></tr>{% endfor %}</tbody></table></div>
+</dialog>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}{{ complaint.title }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+  <div class="section-head"><a href="{% url 'reports-page' %}">All reports</a><span class="status status-{{ complaint.status }}">{{ complaint.get_status_display }}</span></div>
+  <div class="content-grid">
+    <section class="panel">
+      <h1 class="detail-title">{{ complaint.title }}</h1>
+      {% if complaint.image_url %}<img class="detail-image" src="{{ complaint.image_url }}" alt="Photo attached to {{ complaint.title }}">{% endif %}
+      <div class="detail-meta"><span>{{ complaint.get_issue_type_display }}</span><span>{{ complaint.location_label|default:'Location not specified' }}</span>{% if complaint.city or complaint.state or complaint.country %}<span>{{ complaint.city }}{% if complaint.city and complaint.state %}, {% endif %}{{ complaint.state }}{% if complaint.state and complaint.country %}, {% endif %}{{ complaint.country }}</span>{% endif %}<span>{{ complaint.created_at|date:'M j, Y' }}</span><span>{{ complaint.report_number }}</span></div>
+      <p class="detail-description">{{ complaint.description }}</p>
+      {% if issue %}<div class="issue-summary"><div><span>Canonical issue</span><strong>#{{ issue.pk|stringformat:'s'|slice:'0:8' }}</strong></div><div><span>Linked reports</span><strong>{{ issue.report_links.count }}</strong></div><div><span>Issue status</span><strong>{{ issue.get_status_display }}</strong></div><div><span>Last updated</span><strong>{{ issue.updated_at|timesince }} ago</strong></div></div>{% endif %}
+      {% if complaint.latitude != 0 or complaint.longitude != 0 %}<div id="complaint-map" class="report-map" data-latitude="{{ complaint.latitude }}" data-longitude="{{ complaint.longitude }}" data-location="{{ complaint.location_label|escapejs }}"></div>{% endif %}
+      {% if complaint.officer_note %}<div class="notice"><strong>Department update</strong><br>{{ complaint.officer_note }}</div>{% endif %}
+      {% if resolutions %}<section class="resolution-history"><h2>Resolution evidence</h2>{% for resolution in resolutions %}<article class="resolution-card"><div><span class="status {% if resolution.citizen_confirmed_at %}status-closed{% else %}status-awaiting_confirmation{% endif %}">{% if resolution.citizen_confirmed_at %}Citizen reviewed{% else %}Awaiting citizen review{% endif %}</span><h3>{{ resolution.action_taken }}</h3><p>{{ resolution.department.name|default:'Responsible authority' }} · submitted {{ resolution.submitted_at|timesince }} ago</p>{% if resolution.citizen_feedback %}<p class="resolution-feedback"><strong>Citizen feedback:</strong> {{ resolution.citizen_feedback }}</p>{% endif %}{% if request.user.is_authenticated and request.user.role != 'officer' %}<div class="toolbar"><button class="button button-secondary" data-resolution-reaction="like" data-url="/api/resolutions/{{ resolution.pk }}/reaction/">Helpful <span>{{ resolution.helpful_count }}</span></button><button class="button button-secondary" data-resolution-reaction="dislike" data-url="/api/resolutions/{{ resolution.pk }}/reaction/">Not convincing <span>{{ resolution.not_convincing_count }}</span></button></div>{% endif %}</div>{% if resolution.after_photo %}<img src="{{ resolution.after_photo.url }}" alt="After-photo submitted with the resolution for {{ complaint.title }}">{% endif %}</article>{% endfor %}</section>{% endif %}
+      {% if issue_updates %}<section class="issue-timeline"><h2>Issue timeline</h2>{% for update in issue_updates %}<div class="timeline-entry"><span></span><div><strong>{{ update.get_status_display }}</strong><p>{{ update.message }}</p><small>{% if update.actor %}{{ update.actor.username }} · {% endif %}{{ update.created_at|date:'M j, Y, H:i' }}</small></div></div>{% endfor %}</section>{% endif %}
+      {% if request.user.is_authenticated and request.user.is_activist and issue %}<div class="toolbar"><button class="button button-secondary" type="button" data-start-conversation="{% url 'complaint-page' complaint.pk %}" data-issue="{{ issue.pk }}">Chat with responsible department</button>{% if active_conversation %}<a class="button" href="{% url 'conversation-detail' active_conversation.pk %}">Open conversation</a>{% endif %}</div>{% endif %}
+      {% if public_messages %}<hr><h2>Public authority conversation</h2>{% for message in public_messages %}<div class="suggestion"><span><strong>{% if message.sender.role == 'officer' %}{{ message.sender.username }} · Authority{% else %}{{ message.sender.username }} · Verified activist{% endif %}</strong><br>{{ message.body }}</span><time class="field-help">{{ message.created_at|date:'M j, H:i' }}</time></div>{% endfor %}{% endif %}
+      {% if complaint.duplicate_of %}<p class="notice">Linked to canonical report <a href="{% url 'complaint-page' complaint.duplicate_of_id %}">{{ complaint.duplicate_of.report_number }}</a>.</p>{% endif %}
+      <div class="toolbar">
+        {% if request.user.is_authenticated and request.user.role != 'officer' %}
+          <button class="button button-secondary" data-vote="up" data-url="/api/complaints/{{ complaint.pk }}/vote/">Support {{ complaint.like_count }}</button>
+          <button class="button button-secondary" data-vote="down" data-url="/api/complaints/{{ complaint.pk }}/vote/">Not relevant {{ complaint.dislike_count }}</button>
+        {% elif not request.user.is_authenticated %}<span class="field-help">{{ complaint.like_count }} supporters · <a href="{% url 'login-page' %}">Sign in to support</a></span>{% else %}<span class="field-help">{{ complaint.like_count }} supporters</span>{% endif %}
+      </div>
+      {% if request.user.is_authenticated and request.user.pk == complaint.submitted_by_id and request.user.role == 'citizen' and complaint.status == 'awaiting_confirmation' %}
+        <hr>
+        <h2>Did the repair solve it?</h2>
+        <div class="field"><label for="confirmation-feedback">Optional feedback</label><textarea id="confirmation-feedback" name="confirmation-feedback" maxlength="2000" placeholder="What should the department know?"></textarea></div>
+        <div class="toolbar"><button class="button" data-confirm-resolution="yes" data-url="/api/complaints/{{ complaint.pk }}/confirm-resolution/">Confirm fixed</button><button class="button button-danger" data-confirm-resolution="no" data-url="/api/complaints/{{ complaint.pk }}/confirm-resolution/">Not fixed, reopen</button></div>
+        <p class="error-text" data-confirm-message role="alert"></p>
+      {% endif %}
+      {% if request.user.is_authenticated and request.user.role == 'officer' and request.user.department_id == complaint.department_id and complaint.status != 'closed' and complaint.status != 'rejected' %}
+        <hr>
+        <h2>Department update</h2>
+        <form data-status-form action="/api/complaints/{{ complaint.pk }}/status/">
+          <div class="field"><label for="status">Next state</label><select name="status" id="status">
+            {% if complaint.status == 'open' or complaint.status == 'reopened' %}<option value="IN_REVIEW">In progress</option><option value="REJECTED">Reject report</option>{% endif %}
+            {% if complaint.status == 'in_progress' %}<option value="RESOLVED">Propose resolution</option><option value="REJECTED">Reject report</option>{% endif %}
+          </select></div>
+          <div class="field"><label for="reason">Update / resolution note</label><textarea id="reason" name="reason" maxlength="4000" required></textarea></div>
+          <div class="field" data-resolution-evidence hidden><label for="after_photo">After-photo evidence</label><input id="after_photo" name="after_photo" type="file" accept="image/*"><p class="field-help">Required when proposing a resolution. The citizen will review this evidence.</p></div>
+          <button class="button" type="submit">Save update</button><p class="error-text" data-form-message role="alert"></p>
+        </form>
+      {% endif %}
+      <hr>
+      <h2 id="discussion">Discussion</h2>
+      {% for comment in complaint.comments.all %}<div class="suggestion"><span><strong>{{ comment.author_name }}</strong><br>{{ comment.message }}</span><time class="field-help">{{ comment.created_at|date:'M j, H:i' }}</time></div>{% empty %}<p class="field-help">No updates in the discussion yet.</p>{% endfor %}
+      {% if request.user.is_authenticated %}
+        {% if request.user.pk == complaint.submitted_by_id or request.user.is_activist or request.user.role == 'officer' and request.user.department_id == complaint.department_id %}<form data-comment-form action="/api/complaints/{{ complaint.pk }}/comments/" class="field"><label for="comment">Add a comment</label><textarea id="comment" name="message" maxlength="4000" required></textarea><button class="button" type="submit">Post comment</button><p class="error-text" data-form-message role="alert"></p></form>{% endif %}
+      {% else %}<p class="field-help"><a href="{% url 'login-page' %}">Sign in</a> to comment.</p>{% endif %}
+    </section>
+    <aside>
+      <div class="panel">
+        <h2>Assigned authority</h2>
+        <strong>{{ complaint.department.name|default:'Department not assigned' }}</strong>
+        {% if complaint.routed_automatically %}
+          <p class="field-help">Automatically routed · {{ complaint.routing_confidence|floatformat:0|default:'Not available' }}% confidence</p>
+        {% elif complaint.department %}
+          <p class="field-help">Assigned by department staff</p>
+        {% endif %}
+        <hr>
+        <h2>Priority</h2>
+        <strong>{{ complaint.priority_score|floatformat:0 }} / 100</strong>
+        <div class="score-bar"><span style="width:{{ complaint.priority_score }}%"></span></div>
+        {% if issue %}<p class="field-help">Severity {{ issue.severity_score }} · Verified reports {{ issue.duplicate_score }} · Pending time {{ issue.pending_days_score }} · Area need {{ issue.area_need_score }}</p>{% else %}<p class="field-help">Severity {{ complaint.severity_score }} · Area need {{ complaint.area_need_score }}</p>{% endif %}
+      </div>
+      {% if complaint.submitted_by_id == request.user.pk and not complaint.duplicate_of_id %}<div class="panel"><h2>Nearby matches</h2><div data-suggestions data-url="/api/complaints/{{ complaint.pk }}/duplicate-suggestions/" data-link-url="/api/complaints/{{ complaint.pk }}/link-duplicate/" data-can-link="{% if request.user.is_authenticated and request.user.role == 'citizen' %}true{% else %}false{% endif %}"><span class="field-help">Checking for nearby reports…</span></div><p class="error-text" data-suggestion-error role="alert"></p></div>{% endif %}
+    </aside>
+  </div>
+{% endblock %}
+{% block extra_scripts %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>{% endblock %}

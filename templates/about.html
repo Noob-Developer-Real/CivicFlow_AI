@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="about-hero">
+  <p class="eyebrow">Civic Flow platform</p>
+  <h1>Local problems, reported and tracked in public.</h1>
+  <p>Civic Flow AI is a hackathon prototype for reporting local problems, routing them to the right authority, following progress, and verifying the repair.</p>
+</section>
+
+<section class="about-grid" aria-label="How Civic Flow works">
+  <article class="about-card"><span>01</span><h2>What you send</h2><p>A description, a location and an optional photo. The original report is kept as written.</p></article>
+  <article class="about-card"><span>02</span><h2>Where it goes</h2><p>The system suggests the responsible authority. Similar reports are linked to one issue, and each stays on record. Authorities see a prioritised queue.</p></article>
+  <article class="about-card"><span>03</span><h2>How it closes</h2><p>The authority submits evidence of a repair. The resident who reported it confirms the result or reopens the issue with feedback.</p></article>
+</section>
+
+<section class="about-note">
+  <h2>About this project</h2>
+  <p>Created by Team Shadow Sentinels. It covers one complete workflow: report, route, act, verify.</p>
+  <a class="button" href="{% url 'report-page' %}">Report an issue</a>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Civic issues, handled in public{% endblock %}
+{% block content %}
+<section class="startup-hero">
+  <div class="startup-hero-copy">
+    <p class="product-kicker"><span></span> Public record of local issues</p>
+    <h1>Report a local problem and see who is responsible for fixing it.</h1>
+    <p class="startup-lede">Civic Flow sends each report to the authority that handles it and keeps the record public. An issue closes only when the resident who reported it confirms the repair.</p>
+    <div class="hero-actions">
+      {% if request.user.is_authenticated %}{% if request.user.role == 'officer' %}<a class="button startup-primary" href="{% url 'department-page' %}">Open department queue</a>{% else %}<a class="button startup-primary" href="{% url 'report-page' %}">Report an issue</a>{% endif %}{% else %}<a class="button startup-primary" href="{% url 'register-page' %}">Create an account</a>{% endif %}
+      <a class="startup-text-link" href="#how-it-works">How a report moves</a>
+    </div>
+  </div>
+  <div class="hero-product-card" aria-label="Civic issue workflow preview">
+    {% with first=reports.0 %}<div class="product-card-top"><span>Issue #{{ first.report_number|default:'0001' }}</span><span class="status status-{{ first.status|default:'open' }}">{{ first.get_status_display|default:'Open' }}</span></div>
+    <div class="product-card-body"><small>{{ first.get_issue_type_display|default:'Public works'|upper }} · {{ first.city|default:'Your city'|upper }}</small><h2>{{ first.title|default:'A report becomes a public record with one owner.' }}</h2><p>{{ first.description|default:'Related reports are linked to the same issue, so the case gets stronger instead of getting lost.'|truncatechars:130 }}</p></div>
+    <div class="workflow-line"><div class="done"><span>1</span><label>Reported</label></div><div{% if first.status and first.status != 'open' and first.status != 'reopened' %} class="done"{% endif %}><span>2</span><label>Assigned</label></div><div{% if first.status == 'closed' %} class="done"{% endif %}><span>3</span><label>Verified</label></div></div>
+    <div class="product-card-footer"><span>Citizen confirmation required</span>{% if first %}<a href="{% url 'complaint-page' first.pk %}">View issue</a>{% endif %}</div>{% endwith %}
+  </div>
+</section>
+
+<section class="signal-strip" aria-label="Platform activity">
+  <div><strong>{{ total_reports }}</strong><span>reports recorded</span></div><div><strong>{{ active_reports }}</strong><span>issues being tracked</span></div><div><strong>{{ closed_reports }}</strong><span>citizen-confirmed closures</span></div><a href="{% url 'analytics-page' %}">Explore public data</a>
+</section>
+
+<section id="how-it-works" class="startup-section">
+  <div class="section-intro"><p class="section-label">How it works</p><h2>How a report moves</h2><p>Every report follows the same visible path, from evidence to a repair the resident has checked.</p></div>
+  <div class="workflow-grid"><article><span class="step-number">01</span><h3>Report it</h3><p>Add a location and a description. A photo is optional.</p></article><article><span class="step-number">02</span><h3>Route it</h3><p>The location and issue type are used to suggest the responsible authority.</p></article><article><span class="step-number">03</span><h3>Verify it</h3><p>The authority submits evidence. The resident who reported the issue confirms the repair or reopens it.</p></article></div>
+</section>
+
+<section class="startup-section report-section" id="reports">
+  <div class="section-intro section-intro-row"><div><p class="section-label">Public record</p><h2>Recent reports</h2></div><a class="startup-text-link" href="{% url 'reports-page' %}">All reports</a></div>
+  <div class="startup-report-grid">{% for report in reports|slice:':6' %}<a class="startup-report-card" href="{% url 'complaint-page' report.pk %}"><div class="report-card-meta"><span>{{ report.get_issue_type_display }}</span><span class="status status-{{ report.status }}">{{ report.get_status_display }}</span></div><h3>{{ report.title }}</h3><p>{{ report.description|truncatechars:115 }}</p><div class="report-card-foot"><span>{{ report.city|default:report.location_label|default:'Location pending' }}</span><strong>{{ report.report_number|default:'View report' }}</strong></div></a>{% empty %}<div class="empty">No reports have been published yet.</div>{% endfor %}</div>
+</section>
+
+<section class="startup-cta"><div><p class="section-label">Report an issue</p><h2>Have something to report?</h2><p>It takes a description, a location and, if you have one, a photo.</p></div>{% if request.user.is_authenticated %}{% if request.user.role == 'officer' %}<a class="button startup-primary" href="{% url 'department-page' %}">Open department queue</a>{% else %}<a class="button startup-primary" href="{% url 'report-page' %}">Submit a report</a>{% endif %}{% else %}<a class="button startup-primary" href="{% url 'register-page' %}">Create an account</a>{% endif %}</section>
+{% endblock %}

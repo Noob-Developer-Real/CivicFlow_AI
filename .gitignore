@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Databases and backups
+*.sqlite3
+*.sqlite3.*
+*.sqlite3-journal
+
+# User uploads and collected static files
+media/
+staticfiles/
+
+# OS, iCloud and editor files
+.DS_Store
+*.icloud
+.vscode/
+.idea/
+
+# Logs and test output
+*.log
+.coverage
+htmlcov/
+
+# Private notes
+Civic_Flow_AI_36_Hour_Hackathon_Stack.md

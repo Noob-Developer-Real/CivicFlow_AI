@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}New report{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+  <div class="report-shell">
+    <section class="report-form-card">
+      <div class="form-heading"><p class="section-label">New civic report</p><h1>Report an issue</h1><p>Your report becomes a trackable public record. Share only the details needed to describe the issue.</p></div>
+      <form data-report-form enctype="multipart/form-data">
+        <div class="field"><label for="title">Short title</label><input id="title" name="title" maxlength="200" placeholder="Optional; we'll suggest one from your report"></div>
+        <div class="field"><label for="description">What happened?</label><textarea id="description" name="description" maxlength="5000" required placeholder="Describe the issue and any immediate safety concern."></textarea></div>
+        <div class="field"><label for="category">Issue type</label><select id="category" name="category" required>{% for value, label in issue_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="department_id">Responsible department</label><select id="department_id" name="department_id"><option value="">Use location-aware recommendation</option></select><p class="field-help" data-department-message aria-live="polite">Set issue type and location to choose an authority.</p></div>
+        <div class="field"><label for="location">Location description</label><input id="location" name="location" maxlength="255" placeholder="Street, landmark, or neighborhood"></div>
+        <div class="location-fields">
+          <div class="field"><label for="city">City</label><input id="city" name="city" maxlength="100" placeholder="Detected automatically"></div>
+          <div class="field"><label for="state">State / Region</label><input id="state" name="state" maxlength="100" placeholder="Detected automatically"></div>
+        </div>
+        <div class="field"><label for="country">Country</label><input id="country" name="country" maxlength="100" placeholder="Detected automatically"></div>
+        <div class="field"><label for="image">Attach a photo</label><input id="image" name="image" type="file" accept="image/*"><p class="field-help">Optional · one image · up to 5 MB</p><img class="image-preview" data-image-preview alt="Selected report preview" hidden></div>
+        <div class="location-fields">
+          <div class="field"><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="0"></div>
+          <div class="field"><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" value="0"></div>
+        </div>
+        <div class="toolbar"><button class="button button-secondary" type="button" data-geolocate>Use my location</button><button class="button" type="submit">Submit report</button></div>
+        <div id="report-map" class="report-map" aria-label="Choose the report location on the map"></div>
+        <p class="field-help">Click the map to place or move the pin. Your location is used only to route this report; public maps show approximate positions.</p>
+        <p class="field-help" data-location-message aria-live="polite"></p><p class="error-text" data-form-message role="alert"></p>
+      </form>
+    </section>
+    <aside class="report-aside"><div class="route-card"><p class="section-label">Authority match</p><h2>Routing preview</h2><div data-live-route class="notice" aria-live="polite"><strong>Add a description and location</strong><br>We will suggest the responsible authority for review.</div></div><div class="report-guide"><span>01</span><div><h3>Location matters</h3><p>Place a pin on the map or use your current location.</p></div><span>02</span><div><h3>Keep it factual</h3><p>Describe what happened, where, and any immediate safety risk.</p></div><span>03</span><div><h3>You confirm closure</h3><p>A department can propose a repair; the resident verifies it.</p></div></div></aside>
+  </div>
+{% endblock %}
+{% block extra_scripts %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Register an authority{% endblock %}
+{% block content %}
+  <div class="auth-wrap auth-wrap-wide">
+    <section class="panel">
+      <p class="eyebrow">Authority onboarding</p>
+      <h1>Register your department</h1>
+      <p class="field-help">Submit official details for administrator review. The department and officer account become active only after approval. Already approved? <a href="{% url 'department-login-page' %}">Sign in to your department workspace</a>.</p>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="location-fields">
+          <div class="field"><label for="name">Department name</label><input id="name" name="name" maxlength="100" required></div>
+          <div class="field"><label for="contact_name">Official contact name</label><input id="contact_name" name="contact_name" maxlength="150" required></div>
+        </div>
+        <div class="location-fields">
+          <div class="field"><label for="contact_email">Official email</label><input id="contact_email" name="contact_email" type="email" required></div>
+          <div class="field"><label for="contact_phone">Contact phone</label><input id="contact_phone" name="contact_phone" maxlength="20"></div>
+        </div>
+        <div class="field"><label for="official_website">Official website</label><input id="official_website" name="official_website" type="url" placeholder="https://..."></div>
+        <div class="location-fields">
+          <div class="field"><label for="city">City</label><input id="city" name="city" maxlength="100" required></div>
+          <div class="field"><label for="state">State / Region</label><input id="state" name="state" maxlength="100" required></div>
+        </div>
+        <div class="field"><label for="country">Country</label><input id="country" name="country" maxlength="100" required></div>
+        <div class="field"><label for="description">Department responsibilities</label><textarea id="description" name="description" required></textarea></div>
+        <div class="field" role="group" aria-labelledby="handles-label"><span class="field-label" id="handles-label">Issue categories handled</span>{% for value, label in issue_types %}<label class="check-row"><input type="checkbox" name="handles_issue_types" value="{{ value }}"> {{ label }}</label>{% endfor %}</div>
+        <div class="location-fields">
+          <div class="field"><label for="applicant_username">Officer account username</label><input id="applicant_username" name="applicant_username" maxlength="150" required></div>
+          <div class="field"><label for="password">Officer account password</label><input id="password" name="password" type="password" minlength="8" required></div>
+        </div>
+        <div class="field"><label for="supporting_document">Supporting document</label><input id="supporting_document" name="supporting_document" type="file" accept=".pdf,.png,.jpg,.jpeg"><p class="field-help">Optional proof of authority or official letter.</p></div>
+        <button class="button" type="submit">Submit for review</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

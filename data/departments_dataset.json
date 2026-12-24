@@ -1,0 +1,216 @@
+[
+  {
+    "id": "dept_roads",
+    "name": "Delhi Roads - Manual Assignment",
+    "keywords": [
+      "pothole",
+      "road",
+      "street",
+      "footpath",
+      "sidewalk",
+      "manhole",
+      "speed breaker",
+      "road damage",
+      "broken road",
+      "crack",
+      "pavement"
+    ],
+    "issue_types": ["pothole", "road_damage"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "manual_review",
+    "routing_note": "Road ownership can belong to PWD, MCD, DDA, NDMC, Delhi Cantonment, or another agency. Route automatically only where an authoritative road-ownership dataset is available."
+  },
+  {
+    "id": "dept_delhi_jal_board",
+    "name": "Delhi Jal Board (DJB)",
+    "keywords": [
+      "water leak",
+      "pipe burst",
+      "sewage",
+      "drainage",
+      "no water",
+      "water logging",
+      "contaminated water",
+      "drain overflow",
+      "sewer"
+    ],
+    "issue_types": ["water_leak", "drainage"],
+    "email": "grievances-djb@delhi.gov.in",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "citywide",
+    "routing_note": "Use for water supply, water leakage, sewer blockage, sewage, water logging, and drainage complaints in Delhi."
+  },
+  {
+    "id": "bses-rajdhani",
+    "name": "BSES Rajdhani Power Limited (BRPL)",
+    "keywords": ["bses rajdhani", "brpl"],
+    "issue_types": ["electricity"],
+    "email": "", 
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "South and West Delhi",
+    "service_localities": [
+      "alaknanda", "dwarka", "hauz khas", "jaffarpur", "janakpuri", "khanpur",
+      "mundka", "najafgarh", "nangloi", "nehru place", "new friends colony",
+      "nizamuddin", "palam", "punjabi bagh", "r k puram", "rk puram", "saket",
+      "chhattarpur", "sarita vihar", "tagore garden", "vasant kunj", "vikas puri",
+      "uttam nagar", "mohan garden", "okhla", "rajouri garden"
+    ]
+  },
+  {
+    "id": "bses-yamuna",
+    "name": "BSES Yamuna Power Limited (BYPL)",
+    "keywords": ["bses yamuna", "bypl"],
+    "issue_types": ["electricity"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "Central and East Delhi",
+    "service_localities": [
+      "mayur vihar", "vasundhara enclave", "laxmi nagar", "krishna nagar",
+      "karkardooma", "dilshad garden", "jhilmil", "karawal nagar", "yamuna vihar",
+      "nand nagri", "chandni chowk", "darya ganj", "paharganj",
+      "patel nagar", "shankar road", "preet vihar", "vivek vihar"
+    ]
+  },
+  {
+    "id": "tata-power-delhi",
+    "name": "Tata Power Delhi Distribution Limited (TPDDL)",
+    "keywords": ["tata power delhi", "tpddl"],
+    "issue_types": ["electricity"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "North and North-West Delhi",
+    "service_localities": [
+      "rohini", "pitampura", "shalimar bagh", "model town", "narela", "bawana",
+      "burari", "wazirpur", "ashok vihar", "adarsh nagar",
+      "mukherjee nagar", "civil lines", "kingsway camp", "lawrence road"
+    ]
+  },
+  {
+    "id": "ndmc-electricity",
+    "name": "New Delhi Municipal Council (NDMC) Electricity Department",
+    "keywords": ["ndmc electricity", "ndmc power"],
+    "issue_types": ["electricity"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "New Delhi Municipal Council area",
+    "service_localities": ["connaught place", "chanakyapuri", "lodhi road", "golf links", "barakhamba", "mandi house"]
+  },
+  {
+    "id": "mes-delhi-cantonment",
+    "name": "Military Engineer Services / Delhi Cantonment Electricity",
+    "keywords": ["delhi cantonment electricity", "mes electricity"],
+    "issue_types": ["electricity"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "Delhi Cantonment",
+    "service_localities": ["delhi cantonment", "cantonment", "sadar bazar cantonment"]
+  },
+  {
+    "id": "dept_electricity",
+    "name": "Delhi Electricity Distribution - Manual Assignment",
+    "keywords": [
+      "streetlight",
+      "power cut",
+      "electric pole",
+      "wire hanging",
+      "transformer",
+      "no electricity",
+      "short circuit",
+      "power outage"
+    ],
+    "issue_types": ["electricity", "streetlight"],
+    "email": "electricity@yourcity.gov.in",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "citywide"
+  },
+  {
+    "id": "dept_sanitation",
+    "name": "Municipal Corporation of Delhi (MCD) Sanitation",
+    "keywords": [
+      "garbage",
+      "trash",
+      "waste",
+      "dustbin",
+      "dumping",
+      "littering",
+      "dead animal",
+      "garbage truck",
+      "not collected",
+      "smell"
+    ],
+    "issue_types": ["garbage"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "mcd_jurisdiction",
+    "routing_note": "Default for municipal solid-waste complaints outside NDMC and Delhi Cantonment areas."
+  },
+  {
+    "id": "ndmc-civic-services",
+    "name": "New Delhi Municipal Council (NDMC) Civic Services",
+    "keywords": ["ndmc", "municipal waste", "garbage", "street cleaning", "pothole", "streetlight"],
+    "issue_types": ["pothole", "garbage", "streetlight"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "NDMC area",
+    "service_localities": ["connaught place", "chanakyapuri", "lodhi road", "golf links", "barakhamba", "mandi house"],
+    "routing_note": "Use only after matching a configured NDMC locality."
+  },
+  {
+    "id": "delhi-cantonment-civic-services",
+    "name": "Delhi Cantonment Board Civic Services",
+    "keywords": ["delhi cantonment", "cantonment", "garbage", "pothole", "streetlight"],
+    "issue_types": ["pothole", "garbage", "streetlight"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "Delhi Cantonment",
+    "service_localities": ["delhi cantonment", "cantonment", "sadar bazar cantonment"],
+    "routing_note": "Use only after matching a configured Delhi Cantonment locality."
+  },
+  {
+    "id": "pwd-delhi",
+    "name": "Public Works Department, Government of NCT Delhi",
+    "keywords": ["pwd road", "flyover", "footpath", "subway", "government road"],
+    "issue_types": ["pothole"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "asset_ownership_required",
+    "routing_note": "PWD maintains selected Delhi government roads, bridges, flyovers, footpaths, and subways; do not auto-route ordinary road reports without an authoritative ownership layer."
+  },
+  {
+    "id": "mcd-engineering",
+    "name": "Municipal Corporation of Delhi (MCD) Engineering",
+    "keywords": ["mcd road", "municipal road", "streetlight", "drain"],
+    "issue_types": ["pothole", "streetlight", "drainage"],
+    "email": "",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "zone": "asset_ownership_required",
+    "routing_note": "Use after road/drain/streetlight ownership is confirmed; do not infer MCD ownership solely from a Delhi address."
+  }
+]

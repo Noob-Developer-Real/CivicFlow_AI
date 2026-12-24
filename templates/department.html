@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Department queue{% endblock %}
+{% block content %}
+<p class="eyebrow">Department workspace</p>
+<div class="section-head">
+  <h1>{{ department.name }}</h1>
+  <span>{{ active_count }} active issues</span>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-label">Active issues</span><strong class="stat-value">{{ active_count }}</strong></div>
+  <div class="stat"><span class="stat-label">Awaiting confirmation</span><strong class="stat-value">{{ awaiting_count }}</strong></div>
+  <div class="stat"><span class="stat-label">Confirmed closed</span><strong class="stat-value">{{ closed_count }}</strong></div>
+</div>
+
+<section class="panel queue-toolbar">
+  <form method="get" class="queue-filter">
+    <div class="field">
+      <label for="queue-search">Search</label>
+      <input id="queue-search" name="search" value="{{ request.GET.search }}" placeholder="Title, location, report number">
+    </div>
+    <div class="field">
+      <label for="queue-category">Category</label>
+      <select id="queue-category" name="category">
+        <option value="">All categories</option>
+        {% for value, label in issue_types %}
+        <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="queue-status">Status</label>
+      <select id="queue-status" name="status">
+        <option value="active">Active issues</option>
+        {% for value, label in issue_statuses %}
+        <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button button-small" type="submit">Filter</button>
+  </form>
+</section>
+
+<section class="queue-list" aria-label="Department issue list">
+  {% for issue in issues %}
+  <article class="queue-card">
+    <div class="queue-card-main">
+      <div class="queue-card-head">
+        <span class="status status-{{ issue.status }}">{{ issue.get_status_display }}</span>
+        <strong>{{ issue.priority_score|floatformat:0 }} <small>/100 priority</small></strong>
+      </div>
+      {% if issue.primary_report %}
+      <h2><a href="{% url 'complaint-page' issue.primary_report.pk %}">{{ issue.title }}</a></h2>
+      {% else %}
+      <h2>{{ issue.title }}</h2>
+      {% endif %}
+      <div class="queue-card-meta">
+        <span>{{ issue.get_category_display }}</span>
+        <span>{{ issue.location_label|default:'Location pending' }}</span>
+        <span>{{ issue.report_links.count }} linked report{{ issue.report_links.count|pluralize }}</span>
+        <span>Updated {{ issue.updated_at|timesince }} ago</span>
+      </div>
+      {% if issue.latest_update %}
+      <p class="queue-card-update">{{ issue.latest_update.message|truncatechars:120 }}</p>
+      {% endif %}
+    </div>
+    {% if issue.primary_report %}
+    <a class="queue-action" href="{% url 'complaint-page' issue.primary_report.pk %}">Open issue</a>
+    {% endif %}
+  </article>
+  {% empty %}
+  <div class="empty">No issues match the selected filters.</div>
+  {% endfor %}
+</section>
+{% endblock %}

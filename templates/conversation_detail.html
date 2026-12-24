@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Authority conversation{% endblock %}
+{% block content %}
+  <div class="section-head conversation-head" data-conversation-poll><a href="{{ request.META.HTTP_REFERER|default:'/' }}">Back</a><span class="status">{{ conversation.get_status_display }}</span></div>
+  <div class="content-grid">
+    <section class="panel">
+      <p class="eyebrow">Issue-linked conversation</p>
+      <h1 class="detail-title">{{ conversation.civic_issue.title }}</h1>
+      <div class="detail-meta"><span>{{ conversation.department.name }}</span><span>Activist: {{ conversation.activist.username }}</span><span>Officer: {{ conversation.authority_officer.username }}</span></div>
+      <div id="conversation-history">
+        {% for message in conversation_messages %}<div class="suggestion"><span>{% if message.is_internal_note %}<strong>Internal authority note</strong>{% else %}<strong>{{ message.sender.username }}</strong>{% endif %}<br>{{ message.body }}</span><time class="field-help">{{ message.created_at|date:'M j, H:i' }}</time></div>{% empty %}<p class="field-help">No messages yet.</p>{% endfor %}
+      </div>
+      {% if can_participate and conversation.status == 'open' %}
+      <form method="post" enctype="multipart/form-data" class="field reply-form">
+        {% csrf_token %}
+        <label for="body">Reply</label><textarea id="body" name="body" maxlength="4000" required></textarea>
+        <div class="field"><label for="attachment">Attachment</label><input id="attachment" name="attachment" type="file"></div>
+        {% if request.user.is_staff or request.user.pk == conversation.authority_officer_id %}<label class="check-row"><input type="checkbox" name="is_internal_note"> Internal authority/admin note</label>{% endif %}
+        <button class="button" type="submit">Send message</button>
+      </form>
+      {% elif not can_participate %}<p class="field-help reply-form">Public read-only view. <a href="{% url 'login-page' %}">Sign in</a> only if you are the activist or responsible officer.</p>{% else %}<p class="field-help reply-form">This conversation is closed. History remains read-only.</p>{% endif %}
+    </section>
+    <aside><div class="panel"><h2>Transparency</h2><p class="field-help">Public users see only non-internal messages on the issue page. Internal notes are visible only to the responsible authority and administrators.</p></div></aside>
+  </div>
+{% endblock %}
